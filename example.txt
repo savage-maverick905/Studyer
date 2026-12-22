@@ -1,0 +1,25 @@
+[COURSE]
+TITLE: Engineering Mathematics
+CODE: MTH 201
+[/COURSE]
+[TOPIC]
+TITLE: Differentiation
+[/TOPIC]
+[QUESTION]
+ID: Q1
+TYPE: MCQ
+QUESTION: What is the derivative of x^2?
+OPTION_A: x
+OPTION_B: 2x
+OPTION_C: x^2
+OPTION_D: 2
+ANSWER: B
+EXPLANATION: The power rule gives 2x.
+HINT: Use the power rule.
+MARKS: 1
+[/QUESTION]
+[FLASHCARD]
+FRONT: What is differentiation?
+BACK: The process of finding a derivative.
+[/FLASHCARD]
+[END]
