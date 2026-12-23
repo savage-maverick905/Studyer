@@ -35,7 +35,7 @@ const $=id=>document.getElementById(id);
 function h(tag,a,...kids){const e=document.createElement(tag);for(const k in a||{})k.startsWith('on')?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...kids.flat().filter(x=>x!==null&&x!==undefined&&x!==false));return e}
 const btn=(t,f,c)=>h('button',{onclick:f,class:c||''},t);
 const card=(...k)=>h('div',{class:'card'},...k.map(v=>typeof v==='string'?pretty(v):v));
-const show=(...k)=>{$('app').replaceChildren(...k.flat());scrollTo(0,0)};
+const show=(...k)=>{$('app').replaceChildren(...k.flat().filter(x=>x!==null&&x!==undefined&&x!==false));scrollTo(0,0)};
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',4000)}
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 function save(){const t=db.transaction('kv','readwrite');t.objectStore('kv').put(C,'content');t.objectStore('kv').put(P,'progress');t.onabort=()=>toast('Could not save. Storage may be full.')}
@@ -88,7 +88,7 @@ const text=x=>x.f.QUESTION||x.f.FRONT;
 const solution=x=>[x.f.ANSWER||x.f.BACK||x.f.PAIRS,x.f.SOLUTION,x.f.EXPLANATION].filter(Boolean).join('\n');
 function prep(x){const o=Object.keys(x.f).filter(k=>k.startsWith('OPTION_')).map(k=>k.slice(7));return{k:x.key,o:x.qt==='TF'?['True','False']:shuffle(o),r:x.qt==='MATCH'?shuffle(x.f.PAIRS.split('\n').map(l=>l.slice(l.indexOf('=')+1).trim())):[]}}
 function input(x,p,val,set){
- if(x.qt==='MCQ'||x.qt==='MSQ'||x.qt==='TF'){let v=val?[...val]:[];const bs=p.o.map(o=>{const b=btn(x.qt==='TF'?o:x.f['OPTION_'+o],()=>{v=x.qt==='MSQ'?(v.includes(o)?v.filter(y=>y!==o):[...v,o]):[o];bs.forEach((e,i)=>e.classList.toggle('sel',v.includes(p.o[i])));set(v)},'opt'+(v.includes(o)?' sel':''));return b});return bs}
+ if(x.qt==='MCQ'||x.qt==='MSQ'||x.qt==='TF'){let v=val?[...val]:[];const bs=p.o.map(o=>{const b=btn(x.qt==='TF'?o:pretty(x.f['OPTION_'+o]),()=>{v=x.qt==='MSQ'?(v.includes(o)?v.filter(y=>y!==o):[...v,o]):[o];bs.forEach((e,i)=>e.classList.toggle('sel',v.includes(p.o[i])));set(v)},'opt'+(v.includes(o)?' sel':''));return b});return bs}
  if(x.qt==='MATCH'){const v=val?[...val]:[];return x.f.PAIRS.split('\n').map((l,i)=>{const s=h('select',{onchange:e=>{v[i]=e.target.value;set(v)}},h('option',{value:''},'Choose'),p.r.map(r=>h('option',{value:r},r)));s.value=v[i]||'';return h('label',{},l.slice(0,l.indexOf('=')).trim()+' ',s)})}
  const t=h('textarea',{'aria-label':'Your answer',oninput:e=>set(e.target.value)});t.value=val||'';return t}
 function grade(x,v){if(v===undefined||v===null||!String(v).trim())return false;const a=x.f.ANSWER;
