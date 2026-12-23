@@ -2,11 +2,12 @@ const P_={home:'M3 11l9-8 9 8M5 10v10h14V10',library:'M4 4h6v16H4zM14 4h6v16h-6z
 function icon(n){const d=document.createElement('span');d.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P_[n]}"/></svg>`;return d.firstChild}
 const focusMode=on=>document.body.classList.toggle('focus',on);
 function leave(){clearInterval(tick);focusMode(false);history.replaceState(null,'','#');route()}
-const route1=route;route=function(){focusMode(false);route1();const k=location.hash.slice(1),cur=pages[k]?k:'',main=['','library','study','exam'],nav=$('nav');nav.className='';
- const link=p=>h('a',{href:'#'+p,class:(p===cur?'on ':'')+(main.includes(p)?'':'extra'),onclick:()=>nav.classList.remove('open')},icon(p||'home'),pages[p][0]);
- const more=h('button',{class:main.includes(cur)?'':'on',onclick:()=>nav.classList.toggle('open'),'aria-label':'More pages'},icon('more'),'More');
- nav.replaceChildren(...Object.keys(pages).filter(p=>!main.includes(p)).map(link),...main.map(link),more);
- if(matchMedia('(min-width:800px)').matches)nav.replaceChildren(...[...main,...Object.keys(pages).filter(p=>!main.includes(p))].map(link))};
+const route1=route;route=function(){focusMode(false);route1();const k=location.hash.slice(1),cur=pages[k]?k:'',main=['','library','study'],nav=$('nav');
+ document.getElementById('sheet')?.remove();
+ const link=(p,label)=>h('a',{href:'#'+p,class:p===cur?'on':'','aria-label':pages[p][0],onclick:()=>document.getElementById('sheet')?.remove()},icon(p||'home'),label?h('span',{},pages[p][0]):null);
+ const more=btn('',()=>{const old=document.getElementById('sheet');if(old)return old.remove();
+  const sh=h('div',{id:'sheet',onclick:e=>{if(e.target===sh)sh.remove()}},h('div',{},Object.keys(pages).filter(p=>!main.includes(p)).map(p=>link(p,true))));document.body.append(sh)},main.includes(cur)?'':'on');
+ more.setAttribute('aria-label','More');more.append(icon('more'));nav.replaceChildren(...main.map(p=>link(p)),more)};
 home=function(){focusMode(false);
  const L=P.log,ok=L.filter(l=>l.ok).length,today=L.filter(l=>day(l.t)===day(Date.now())).length,d=C.items.filter(due),s=load('session'),g=cfg().goal;
  const hero=!C.items.length?['Add your first course','Import a .txt file to begin.','Import materials',()=>location.hash='import']:s?['Pick up where you left off',`Item ${s.i+1} of ${s.k.length}`,'Resume',resume]:d.length?['Time to review',`${d.length} items are due`,'Start review',()=>start(shuffle(d))]:['Ready to study?',`${today} of ${g} done today`,'Quick study',()=>start(shuffle(playable()).slice(0,cfg().count))];
@@ -14,7 +15,7 @@ home=function(){focusMode(false);
  const week=[6,5,4,3,2,1,0].map(i=>{const x=day(Date.now()-i*864e5);return[x.slice(0,3),L.filter(l=>day(l.t)===x).length]}),max=Math.max(1,...week.map(w=>w[1]));
  const t=topics().slice(0,3);
  show(h('div',{class:'hero'},h('h1',{},hero[0]),h('p',{},hero[1]),h('progress',{max:g,value:Math.min(today,g),'aria-label':'Daily goal'}),btn(hero[2],hero[3],'p')),
-  h('h2',{},'Practise'),h('div',{class:'tiles'},tile('exam','Daily challenge',daily),tile('study','Survival',survival),tile('review','Review',()=>location.hash='review')),
+  h('h2',{},'Practise'),h('div',{class:'tiles'},tile('exam','Timed exam',()=>location.hash='exam'),tile('exam','Daily challenge',daily),tile('study','Survival',survival),tile('review','Review',()=>location.hash='review')),
   h('h2',{},'Progress'),h('div',{class:'grid'},stat(streak(),'Day streak'),stat(ok*10,'XP, level '+(1+Math.floor(ok/50))),stat(pct(ok,L.length),'Accuracy'),stat(d.length,'Reviews due')),
   h('h2',{},'This week'),card(h('div',{class:'week'},week.map(([n,v])=>{const i=h('i');i.style.height=v/max*80+'px';return h('div',{},i,n)}))),
   t.length?[h('h2',{},'Needs work'),card(t.map(([n,[a,b]])=>`${n}: ${pct(a,b)}`).join('\n'))]:[])};
